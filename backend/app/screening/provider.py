@@ -1,0 +1,65 @@
+"""LLM provider interface plus a free Mock provider for tests and local development.
+
+Real providers (Gemini, Groq) arrive in a later step and implement the same protocol.
+"""
+
+import json
+import re
+from typing import Protocol
+
+
+class LLMProvider(Protocol):
+    def complete_json(self, *, system: str, user: str) -> str:
+        """Return the model's raw text reply (expected to be one JSON object)."""
+        ...
+
+
+class MockProvider:
+    """Deterministic stand-in. Costs nothing.
+
+    - scripted: pass `responses`; each call returns the next item (the last one repeats).
+      An Exception item is raised.
+    - keyword (default): rates a criterion 3 if a word of its name appears in the resume and
+      quotes that line, else 0.
+    """
+
+    def __init__(self, responses: list[str | Exception] | None = None):
+        self.responses = responses
+        self.calls: list[dict[str, str]] = []
+
+    def complete_json(self, *, system: str, user: str) -> str:
+        self.calls.append({"system": system, "user": user})
+        if self.responses is not None:
+            item = self.responses[min(len(self.calls) - 1, len(self.responses) - 1)]
+            if isinstance(item, Exception):
+                raise item
+            return item
+        return self._keyword_reply(user)
+
+    @staticmethod
+    def _keyword_reply(user: str) -> str:
+        criteria = json.loads(re.search(r"<criteria>\n(.*?)\n</criteria>", user, re.S).group(1))
+        resume = re.search(r"<resume>\n(.*?)\n</resume>", user, re.S).group(1)
+        lines = [ln.strip() for ln in resume.splitlines() if ln.strip()]
+        ratings, skills = [], []
+        for c in criteria:
+            words = [w.lower() for w in re.findall(r"[A-Za-z0-9+#]{3,}", c["name"])]
+            hit = next((ln for ln in lines if any(w in ln.lower() for w in words)), None)
+            entry: dict = {
+                "criterion_id": c["id"],
+                "rating": 3 if hit else 0,
+                "evidence": [hit[:200]] if hit else [],
+            }
+            if c["must_have"]:
+                entry["must_have_status"] = "met" if hit else "not_met"
+            if hit and c["type"] == "skill":
+                skills.append(c["name"])
+            ratings.append(entry)
+        profile = {
+            "skills": skills,
+            "experience": [],
+            "education": [],
+            "licences": [],
+            "languages": [],
+        }
+        return json.dumps({"profile": profile, "ratings": ratings})

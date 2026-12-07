@@ -44,6 +44,24 @@ npm run dev
 
 Open http://localhost:5173/status.
 
+## Screening engine (`backend/app/screening/`)
+
+Pure Python, no database, no network. Wired to the app in later steps.
+
+| Module | Job |
+|---|---|
+| `redact.py` | Removes name, contact, address, age, gender, religion, caste, marital status and photo lines before any AI call. Contact details are returned separately for the recruiter. Best effort: pattern matching cannot catch everything. |
+| `schema.py` | Strict Pydantic models for the AI reply (profile + one rating per criterion). Extra fields, such as a total, are rejected. |
+| `quotes.py` | Checks each evidence quote really appears in the resume text. |
+| `scoring.py` | Computes the 0-100 total from weights, picks the band, routes unclear must-haves to Review. Never rejects anyone. |
+| `flags.py`, `hidden.py` | Prompt-injection phrases; white, tiny or hidden text in PDF and DOCX files. |
+| `engine.py` | `screen_resume()` (one AI call; a second only if the reply is invalid JSON) and `rescore()` (new weights, no AI call). |
+| `provider.py` | `LLMProvider` protocol and a free `MockProvider`. |
+
+Scoring: `total = sum(weight * rating / 4) / sum(weight) * 100`. Bands: Strong >= 70,
+Possible 40-69, Not yet matched < 40, and Review whenever a must-have is unclear. A rating
+whose quotes cannot be verified counts as 0 and is flagged.
+
 ## Checks
 
 ```bash
