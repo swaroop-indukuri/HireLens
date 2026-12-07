@@ -38,44 +38,50 @@ git push -u origin main
 
 Check on GitHub that `.env` is not in the repo. `.env.example` should be.
 
-## 3. Render (API and frontend via the Blueprint)
+## 3. Render (API only)
 
 1. Go to https://render.com and sign up with GitHub.
-2. Click **New +** then **Blueprint**.
-3. Connect your GitHub account if asked, and choose the **HireLens** repository. Click
-   **Connect**.
-4. Render reads `render.yaml` and shows two services, `hirelens-api` and `hirelens-web`.
-   Give the Blueprint a name (e.g. `hirelens`).
-5. Render asks for the values marked `sync: false`. Enter:
-   - `hirelens-api` -> `DATABASE_URL`: the Supabase session pooler string from step 1.
-   - `hirelens-api` -> `FRONTEND_ORIGIN`: put a placeholder `https://placeholder.invalid`
-     for now.
-   - `hirelens-web` -> `VITE_API_URL`: put a placeholder `https://placeholder.invalid` for now.
-6. Click **Deploy Blueprint**. Both services start building. The API takes about 3-5 minutes.
-7. When it finishes, open each service from the Render dashboard and copy its URL
-   (shown under the service name, ending in `.onrender.com`). Names may get a suffix if
-   `hirelens-api` or `hirelens-web` is already taken.
-8. Fix the placeholders:
-   - Open **hirelens-api** -> **Environment** -> set `FRONTEND_ORIGIN` to the **frontend URL**
-     (for example `https://hirelens-web.onrender.com`, no trailing slash) -> **Save changes**.
-     Render redeploys.
-   - Open **hirelens-web** -> **Environment** -> set `VITE_API_URL` to the **API URL**
-     (no trailing slash) -> **Save changes**, then **Manual Deploy** -> **Deploy latest commit**.
-     The value is baked in at build time, so a rebuild is required.
-9. Visit `https://<your-api>.onrender.com/health`. Expect
-   `{"status":"ok","database":"ok","version":"0.1.0"}`. The first call after idle takes
-   30-60 seconds.
-10. Visit `https://<your-frontend>.onrender.com/status`. It should show **API healthy**.
+2. Click **New +** then **Blueprint**, choose the **HireLens** repository, click **Connect**.
+3. Render reads `render.yaml` and shows one service, `hirelens-api`. Name the Blueprint `hirelens`.
+4. Enter the values marked `sync: false`:
+   - `DATABASE_URL`: the Supabase session pooler string from step 1.
+   - `FRONTEND_ORIGIN`: `https://placeholder.invalid` for now.
+5. Click **Deploy Blueprint**. The first build takes about 3-5 minutes.
+6. Copy the API URL shown on the service page (ends in `.onrender.com`, no trailing slash).
+7. Check `<api-url>/health`. Expect `{"status":"ok","database":"ok","version":"0.1.0"}`. The first
+   call after idle takes 30-60 seconds.
+
+## 4. Vercel (frontend)
+
+1. Go to https://vercel.com and sign up with GitHub (Hobby plan, free).
+2. Click **Add New... -> Project**, find the **HireLens** repo and click **Import**.
+3. On the configure screen:
+   - **Framework Preset:** Vite (auto-detected).
+   - **Root Directory:** click **Edit** and choose `frontend`. This is important.
+   - **Build and Output Settings:** leave the defaults (`npm run build`, output `dist`).
+   - **Environment Variables:** add `VITE_API_URL` = the Render API URL from step 3.6
+     (no trailing slash).
+4. Click **Deploy**. It takes about a minute.
+5. Copy your production URL (for example `https://hirelens.vercel.app`, no trailing slash).
+   Use the project's main domain shown under **Domains**, not the per-deployment URL.
+
+## 5. Connect the two
+
+1. In Render open **hirelens-api -> Environment**, set `FRONTEND_ORIGIN` to the Vercel URL
+   from step 4.5, and click **Save changes**. Render redeploys.
+2. Open `https://<your-project>.vercel.app/status`. It should show **API healthy**.
+
+If you change `VITE_API_URL` later, redeploy on Vercel (**Deployments -> ... -> Redeploy**),
+because it is baked in at build time.
 
 ## Which variable goes where
 
 | Variable | Where | Value |
 |---|---|---|
 | `DATABASE_URL` | Render `hirelens-api` (and local `.env`) | Supabase **session pooler** URI with your password |
-| `FRONTEND_ORIGIN` | Render `hirelens-api` (and local `.env`) | Exact frontend origin, no trailing slash. Local: `http://localhost:5173` |
+| `FRONTEND_ORIGIN` | Render `hirelens-api` (and local `.env`) | Exact Vercel production origin, no trailing slash. Local: `http://localhost:5173` |
 | `ENVIRONMENT` | Render `hirelens-api` | `production` (set by the Blueprint) |
-| `VITE_API_URL` | Render `hirelens-web` (and `frontend/.env`) | Exact API origin, no trailing slash. Local: `http://localhost:8000` |
-| `NODE_VERSION` | Render `hirelens-web` | `22` (set by the Blueprint) |
+| `VITE_API_URL` | Vercel project settings (and `frontend/.env`) | Exact Render API origin, no trailing slash. Local: `http://localhost:8000` |
 
 Nothing else is needed for Step 1. Supabase API keys are not used yet.
 
@@ -85,7 +91,8 @@ Nothing else is needed for Step 1. Supabase API keys are not used yet.
   that you used the *session pooler* string, and that special characters are URL-encoded.
   Look at **hirelens-api -> Logs**.
 - **Status page says unreachable and the browser console shows a CORS error:** `FRONTEND_ORIGIN`
-  doesn't exactly match the frontend URL (check `https`, no trailing slash), or the frontend
-  was not rebuilt after you changed `VITE_API_URL`.
-- **Deep link like `/status` gives 404 on the static site:** the rewrite route is in
-  `render.yaml`; confirm the Blueprint was created from the current file.
+  doesn't exactly match the Vercel URL (check `https`, no trailing slash), or Vercel was not
+  redeployed after you changed `VITE_API_URL`. Vercel preview URLs (one per branch or commit)
+  are different origins and will be blocked by design; test on the production URL.
+- **Deep link like `/status` gives 404 on Vercel:** confirm Root Directory is `frontend`, so
+  `frontend/vercel.json` is used.

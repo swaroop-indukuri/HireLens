@@ -2,7 +2,7 @@
 
 Resume screener for any job category. The AI rates each criterion and quotes evidence; code
 calculates the total; people make every decision. Runs entirely on free tiers
-(Supabase + Render).
+(Supabase + Render for the API + Vercel for the frontend).
 
 See [CLAUDE.md](CLAUDE.md) for the product rules and constraints, and
 [docs/SETUP.md](docs/SETUP.md) for click-by-click Supabase and Render setup.
@@ -13,7 +13,8 @@ See [CLAUDE.md](CLAUDE.md) for the product rules and constraints, and
 |---|---|
 | `backend/` | FastAPI, SQLAlchemy 2, Alembic, pytest, Dockerfile |
 | `frontend/` | React, Vite, TypeScript, Tailwind, TanStack Query, React Router |
-| `render.yaml` | Render Blueprint (API web service + static site) |
+| `render.yaml` | Render Blueprint (API web service) |
+| `frontend/vercel.json` | Vercel config (SPA rewrite) |
 | `.github/workflows/ci.yml` | Lint and tests for both halves |
 
 ## Run locally

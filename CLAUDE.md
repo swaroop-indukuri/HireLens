@@ -7,7 +7,7 @@ HireLens is a resume screener for any job category (software, mechanical, health
 - frontend/: React, Vite, TypeScript, Tailwind, TanStack Query, React Router.
 - Supabase: Postgres, Auth, private Storage bucket. Use the session pooler connection string.
 - AI: Gemini API behind an LLMProvider interface, with Groq and a Mock provider. Model names come from env vars; check current model IDs and limits in official docs.
-- Hosting: Render free web service (backend) and Render static site (frontend).
+- Hosting: Render free web service (backend) and Vercel Hobby (frontend; Vite build, root directory `frontend`).
 
 ## CONSTRAINTS (everything must run on free tiers)
 - No Redis, Celery, paid services or separate worker. Keep the job queue in a Postgres table and process it inside the FastAPI app.
