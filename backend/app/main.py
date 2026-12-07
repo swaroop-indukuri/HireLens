@@ -1,3 +1,4 @@
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, Response
@@ -22,12 +23,18 @@ async def lifespan(app: FastAPI):
         from app.storage import build_storage
         from app.worker import Worker
 
-        worker = Worker(
-            sessionmaker(bind=get_engine(), expire_on_commit=False),
-            build_storage(settings),
-            settings,
-        )
-        worker.start()
+        try:
+            worker = Worker(
+                sessionmaker(bind=get_engine(), expire_on_commit=False),
+                build_storage(settings),
+                settings,
+            )
+            worker.start()
+        except Exception:
+            # e.g. storage keys not set yet: the API (and /health) must still come up so the
+            # problem can be seen and fixed. Uploads then answer "storage is not configured".
+            logging.getLogger("hirelens").exception("queue worker not started")
+            worker = None
     app.state.worker = worker
     yield
     if worker is not None:

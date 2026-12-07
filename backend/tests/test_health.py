@@ -42,3 +42,20 @@ def test_cors_allows_frontend_origin():
 def test_cors_blocks_other_origin():
     r = TestClient(app).get("/health", headers={"Origin": "https://evil.example"})
     assert "access-control-allow-origin" not in r.headers
+
+
+def test_api_starts_even_if_the_queue_worker_cannot(monkeypatch):
+    """Missing storage keys must not stop /health from answering."""
+    from fastapi.testclient import TestClient
+
+    import app.main as main
+    from app.config import Settings
+
+    monkeypatch.setattr(
+        main,
+        "settings",
+        Settings(worker_enabled=True, storage_backend="supabase", database_url="sqlite://"),
+    )
+    with TestClient(main.app) as client:
+        assert main.app.state.worker is None
+        assert client.get("/health").status_code in (200, 503)
