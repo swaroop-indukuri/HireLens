@@ -1,15 +1,40 @@
+from contextlib import asynccontextmanager
+
 from fastapi import Depends, FastAPI, Response
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
-from app.db import get_db
-from app.routers import auth, jobs, org
+from app.db import get_db, get_engine
+from app.routers import auth, jobs, org, resumes
 
 settings = get_settings()
 
-app = FastAPI(title="HireLens API", version=settings.app_version)
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Start the queue worker. Rows left `running` by a restart go back to `queued` first."""
+    worker = None
+    if settings.worker_enabled:
+        from sqlalchemy.orm import sessionmaker
+
+        from app.storage import build_storage
+        from app.worker import Worker
+
+        worker = Worker(
+            sessionmaker(bind=get_engine(), expire_on_commit=False),
+            build_storage(settings),
+            settings,
+        )
+        worker.start()
+    app.state.worker = worker
+    yield
+    if worker is not None:
+        worker.stop()
+
+
+app = FastAPI(title="HireLens API", version=settings.app_version, lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -22,6 +47,7 @@ app.add_middleware(
 app.include_router(auth.router)
 app.include_router(org.router)
 app.include_router(jobs.router)
+app.include_router(resumes.router)
 
 
 @app.get("/health")

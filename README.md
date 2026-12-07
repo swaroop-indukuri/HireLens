@@ -86,6 +86,27 @@ Open http://localhost:5173/status.
 - Try it with no API key: set `AI_PROVIDER=mock` in `backend/.env` (the mock turns the
   bullet lines of a description into criteria).
 
+## Bulk upload and the processing queue (Step 4)
+
+- Upload PDF, DOCX or ZIP files on a job page (jobs need at least one criterion). Each file is
+  checked by content, not just name: type, 5 MB size, real PDF/DOCX structure. ZIPs are
+  expanded safely: entry count, total expanded size (zip bombs), per-entry size read with a hard
+  cap, no nested ZIPs, no password-protected entries, folder paths ignored.
+- Identical files (SHA-256) are skipped per job, so nothing is paid for twice.
+- Files go to **Storage** (`STORAGE_BACKEND=supabase`: private bucket, server-side service key).
+  A `local` folder backend exists for development only.
+- The queue is the `processing_queue` table, worked by one background thread inside the API.
+  Rows are claimed with `FOR UPDATE SKIP LOCKED` (Postgres), failed calls retry with backoff
+  (3 attempts), and on every start anything left `running` goes back to `queued`, so a restart or
+  a sleeping server loses no work. Keeping the job page open keeps the free server awake.
+- Statuses: waiting, reading, scored, failed, **needs attention** (scans with no text,
+  corrupt or password-protected files, jobs without criteria) and **paused** (daily AI limit;
+  the page shows when it resumes). Failed and needs-attention files can be retried.
+- OCR: `ALLOW_IMAGE_OCR` exists and is off. No OCR engine is bundled (it will not fit the free
+  tier's memory), so scans are always flagged for a person.
+- Each resume is one AI call; personal details are removed before the call; a candidate row
+  keeps them for the recruiter only.
+
 ## Does the screener work? (evaluation)
 
 One command screens 68 fictional resumes (15 each for software, mechanical, nursing and

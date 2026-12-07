@@ -215,3 +215,117 @@ describe('job page', () => {
     expect(await screen.findByText('That job does not exist.')).toBeInTheDocument()
   })
 })
+
+describe('resume upload and progress', () => {
+  const progress = (over: object = {}) => ({
+    total: 4,
+    counts: { queued: 1, running: 1, done: 2, failed: 0, needs_attention: 0, paused: 0 },
+    finished: 2,
+    percent: 50,
+    paused_until: null,
+    active: false,
+    ...over,
+  })
+  const base = (extra: object = {}) => ({
+    'GET /auth/me': { body: me({ role: 'recruiter' }) },
+    'GET /jobs/j1': { body: saved },
+    'POST /criteria/check': { body: { warnings: [] } },
+    'GET /jobs/j1/resumes': {
+      body: [
+        { id: 'r1', filename: 'a.pdf', status: 'done', error: null },
+        { id: 'r2', filename: 'scan.pdf', status: 'needs_attention', error: 'Looks like a scan' },
+      ],
+    },
+    ...extra,
+  })
+
+  it('shows a progress bar and per-file status', async () => {
+    mockApi(base({ 'GET /jobs/j1/progress': { body: progress() } }))
+    renderAt('/jobs/j1')
+    const bar = await screen.findByRole('progressbar', { name: 'Processing progress' })
+    expect(bar).toHaveAttribute('aria-valuenow', '50')
+    expect(screen.getByText('2 of 4 processed')).toBeInTheDocument()
+    expect(screen.getByText('Looks like a scan')).toBeInTheDocument()
+  })
+
+  it('explains a daily-limit pause and when it resumes', async () => {
+    mockApi(
+      base({
+        'GET /jobs/j1/progress': {
+          body: progress({
+            counts: { queued: 0, running: 0, done: 2, failed: 0, needs_attention: 0, paused: 2 },
+            paused_until: '2026-12-08T08:00:00+00:00',
+            active: true,
+          }),
+        },
+      }),
+    )
+    renderAt('/jobs/j1')
+    expect(await screen.findByText(/daily AI limit was reached/)).toBeInTheDocument()
+    expect(screen.getByText(/Nothing is lost/)).toBeInTheDocument()
+  })
+
+  it('uploads the chosen files as multipart and reports rejections', async () => {
+    const fn = mockApi(
+      base({
+        'GET /jobs/j1/progress': { body: progress({ total: 0, finished: 0, percent: 0, counts: {} }) },
+        'POST /jobs/j1/resumes': {
+          status: 201,
+          body: {
+            accepted: 1,
+            duplicates: ['dup.pdf'],
+            rejected: [{ name: 'notes.txt', reason: 'only PDF, DOCX and ZIP files are accepted' }],
+          },
+        },
+      }),
+    )
+    renderAt('/jobs/j1')
+    const input = await screen.findByLabelText(/Upload PDF, DOCX or ZIP/)
+    const file = new File(['%PDF-1.4'], 'cv.pdf', { type: 'application/pdf' })
+    await userEvent.upload(input, file)
+    expect(await screen.findByText(/1 queued · 1 duplicate skipped · 1 rejected/)).toBeInTheDocument()
+    expect(screen.getByText(/notes.txt: only PDF/)).toBeInTheDocument()
+    const call = fn.mock.calls.find(([u, i]) => String(u).endsWith('/jobs/j1/resumes') && i?.method === 'POST')
+    expect(call?.[1]?.body).toBeInstanceOf(FormData)
+    expect(new Headers(call?.[1]?.headers).get('Content-Type')).toBeNull()
+  })
+
+  it('retry sends the request for a needs-attention file', async () => {
+    const fn = mockApi(
+      base({
+        'GET /jobs/j1/progress': { body: progress() },
+        'POST /resumes/r2/retry': { status: 202, body: { status: 'queued' } },
+      }),
+    )
+    renderAt('/jobs/j1')
+    await userEvent.click(await screen.findByRole('button', { name: /Retry/ }))
+    await waitFor(() =>
+      expect(fn.mock.calls.some(([u, i]) => String(u).endsWith('/resumes/r2/retry') && i?.method === 'POST')).toBe(true),
+    )
+  })
+
+  it('viewers see progress but cannot upload', async () => {
+    mockApi(
+      base({
+        'GET /auth/me': { body: me({ role: 'viewer' }) },
+        'GET /jobs/j1/progress': { body: progress() },
+      }),
+    )
+    renderAt('/jobs/j1')
+    await screen.findByRole('progressbar')
+    expect(screen.queryByLabelText(/Upload PDF/)).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Retry/ })).not.toBeInTheDocument()
+  })
+
+  it('blocks uploading until the job has criteria', async () => {
+    mockApi(
+      base({
+        'GET /jobs/j1': { body: { ...saved, criteria: [] } },
+        'GET /jobs/j1/progress': { body: progress({ total: 0, finished: 0, percent: 0, counts: {} }) },
+      }),
+    )
+    renderAt('/jobs/j1')
+    expect(await screen.findByText(/Save at least one criterion above/)).toBeInTheDocument()
+    expect(screen.getByLabelText(/Upload PDF/)).toBeDisabled()
+  })
+})

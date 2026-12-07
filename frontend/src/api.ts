@@ -28,7 +28,8 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   const { data } = await supabase.auth.getSession()
   const headers = new Headers(init.headers)
   if (data.session) headers.set('Authorization', `Bearer ${data.session.access_token}`)
-  if (init.body) headers.set('Content-Type', 'application/json')
+  // FormData sets its own multipart boundary header.
+  if (init.body && !(init.body instanceof FormData)) headers.set('Content-Type', 'application/json')
   const res = await fetch(`${API_URL}${path}`, { ...init, headers })
   if (!res.ok) {
     let message = `HTTP ${res.status}`

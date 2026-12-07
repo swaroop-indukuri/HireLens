@@ -28,6 +28,29 @@ class Settings(BaseSettings):
     # Pacific time; stay well under it. Both cached answers and mock calls are not counted.
     ai_daily_limit: int = 100
 
+    # Resume files. "supabase" = private Storage bucket (needs the service key, server only);
+    # "local" = a folder on disk (development and tests; lost when Render restarts).
+    storage_backend: str = "local"
+    local_storage_dir: str = "./.storage"
+    supabase_service_key: str = ""
+    storage_bucket: str = "resumes"
+
+    # Upload limits.
+    max_file_mb: int = 5
+    max_upload_files: int = 200  # files per upload request, counting files inside ZIPs
+    max_zip_entries: int = 500
+    max_zip_uncompressed_mb: int = 100
+    max_request_mb: int = 120
+
+    # Processing queue (runs inside this app; no separate worker).
+    worker_enabled: bool = True
+    queue_max_attempts: int = 3
+    queue_stuck_minutes: int = 10
+    # A resume with less visible text than this is treated as a scan and needs attention.
+    min_resume_chars: int = 150
+    # Off by default: OCR needs local ML/OS packages that do not fit the free tier.
+    allow_image_ocr: bool = False
+
     @property
     def jwt_issuer(self) -> str:
         return f"{self.supabase_url.rstrip('/')}/auth/v1"
