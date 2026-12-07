@@ -3,7 +3,7 @@
 HireLens is a resume screener for any job category (software, mechanical, healthcare, drivers, trades, sales, office).
 
 ## STACK
-- backend/: Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2, Alembic, pytest, Docker.
+- backend/: Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2, Alembic, pytest. No Docker anywhere in this project (Render uses its native Python runtime).
 - frontend/: React, Vite, TypeScript, Tailwind, TanStack Query, React Router.
 - Supabase: Postgres, Auth, private Storage bucket. Use the session pooler connection string.
 - AI: Gemini API behind an LLMProvider interface, with Groq and a Mock provider. Model names come from env vars; check current model IDs and limits in official docs.

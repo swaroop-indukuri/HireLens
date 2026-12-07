@@ -11,7 +11,7 @@ See [CLAUDE.md](CLAUDE.md) for the product rules and constraints, and
 
 | Path | What |
 |---|---|
-| `backend/` | FastAPI, SQLAlchemy 2, Alembic, pytest, Dockerfile |
+| `backend/` | FastAPI, SQLAlchemy 2, Alembic, pytest |
 | `frontend/` | React, Vite, TypeScript, Tailwind, TanStack Query, React Router |
 | `render.yaml` | Render Blueprint (API web service) |
 | `frontend/vercel.json` | Vercel config (SPA rewrite) |
