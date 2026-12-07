@@ -11,6 +11,20 @@ class Settings(BaseSettings):
     environment: str = "development"
     app_version: str = "0.1.0"
 
+    # Supabase Auth. Tokens are verified against the project's public keys (JWKS); no secret.
+    supabase_url: str = ""  # https://<project-ref>.supabase.co
+    jwt_audience: str = "authenticated"
+    # false: only the very first sign-up creates an organisation; later people need an invite.
+    allow_org_signup: bool = False
+
+    @property
+    def jwt_issuer(self) -> str:
+        return f"{self.supabase_url.rstrip('/')}/auth/v1"
+
+    @property
+    def jwks_url(self) -> str:
+        return f"{self.jwt_issuer}/.well-known/jwks.json"
+
     @property
     def sqlalchemy_url(self) -> str:
         """Accept plain postgres:// or postgresql:// URLs and force the psycopg3 driver."""

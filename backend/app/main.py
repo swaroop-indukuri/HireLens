@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.db import get_db
+from app.routers import auth, jobs, org
 
 settings = get_settings()
 
@@ -17,6 +18,10 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
     allow_headers=["Authorization", "Content-Type"],
 )
+
+app.include_router(auth.router)
+app.include_router(org.router)
+app.include_router(jobs.router)
 
 
 @app.get("/health")

@@ -44,6 +44,30 @@ npm run dev
 
 Open http://localhost:5173/status.
 
+## Accounts, organisations and isolation (Step 2)
+
+- Sign-up and sign-in use Supabase Auth (email and password). The browser holds the session;
+  the API only ever receives a bearer token and verifies it against the project's public keys
+  (ES256 via JWKS). Passwords never reach the API.
+- `POST /auth/bootstrap` turns the first sign-up into an organisation plus an admin. With
+  `ALLOW_ORG_SIGNUP=false` (default) later sign-ups are told to ask for an invite (invites
+  come in a later step). `true` lets everyone create their own organisation.
+- Roles: `admin`, `recruiter`, `viewer`. Viewers read only; `/org/users` and `/audit` are
+  admin only.
+- Tenancy: every tenant table has `org_id`; children use composite foreign keys
+  `(org_id, parent_id)`; code reads data only through `app/scoping.py`; `org_id` always comes
+  from our `users` table, never from the request. Tests cover every table and endpoint with
+  two organisations.
+- Row level security is enabled on every table by migration `0002`, with `anon` and
+  `authenticated` privileges revoked, so Supabase's public REST API returns nothing. The API
+  connects as the table owner and enforces tenancy itself.
+- Demo: the "Try demo" button signs in a shared viewer account (`VITE_DEMO_EMAIL`,
+  `VITE_DEMO_PASSWORD`) that belongs to an organisation flagged `is_demo`; every write is
+  refused. Create it with `python -m app.seed_demo` (see `.env.example`).
+- Migrations: `cd backend && alembic upgrade head`.
+- Tests run on in-memory SQLite. `tests/test_postgres_rls.py` checks RLS on a real Postgres
+  and runs only when `TEST_DATABASE_URL` is set.
+
 ## Screening engine (`backend/app/screening/`)
 
 Pure Python, no database, no network. Wired to the app in later steps.

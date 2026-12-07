@@ -1,8 +1,13 @@
 import { Route, Routes } from 'react-router-dom'
 
+import RequireAuth from './auth/RequireAuth'
 import Layout from './components/Layout'
 import Home from './pages/Home'
+import Jobs from './pages/Jobs'
+import Login from './pages/Login'
 import NotFound from './pages/NotFound'
+import Onboarding from './pages/Onboarding'
+import Signup from './pages/Signup'
 import Status from './pages/Status'
 
 export default function App() {
@@ -11,6 +16,12 @@ export default function App() {
       <Route element={<Layout />}>
         <Route index element={<Home />} />
         <Route path="status" element={<Status />} />
+        <Route path="login" element={<Login />} />
+        <Route path="signup" element={<Signup />} />
+        <Route path="onboarding" element={<Onboarding />} />
+        <Route element={<RequireAuth />}>
+          <Route path="jobs" element={<Jobs />} />
+        </Route>
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
