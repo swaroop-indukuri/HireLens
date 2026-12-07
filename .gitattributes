@@ -1,0 +1,4 @@
+# Evaluation resumes must stay byte-for-byte identical (a CRLF rewrite would corrupt PDFs)
+backend/evaluation/data/** -text
+*.pdf binary
+*.docx binary

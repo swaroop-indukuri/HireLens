@@ -1,0 +1,19 @@
+VICTOR OKONKWO
+
+Junior Developer
+victor.okonkwo@example.com | (214) 555 0155 095 | Lakemont
+
+ABOUT
+Backend-focused programmer looking for a product team. 8 years of experience building software for commercial products. Colleagues describe him as dependable.
+
+EXPERIENCE
+
+Backend Developer, Lakemont Systems (2022-Present)
+He wrote unit and integration tests with pytest and ran them in a CI pipeline, rated 'outstanding' in the annual review for this. He took part in daily stand-ups and sprint planning. He modelled relational data and optimised indexes for a high-traffic service.
+
+Software Engineer, Pinecrest Labs (2018-2022)
+He built JSON HTTP endpoints with versioning, pagination and authentication, named employee of the quarter for this work. He built and maintained backend services in Python using Django and Celery. He took part in daily stand-ups and sprint planning.
+
+EDUCATION
+- Bachelor of Engineering in Computer Engineering, Lakemont University
+- Secondary School Certificate, Eastbrook High School

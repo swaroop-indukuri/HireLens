@@ -17,6 +17,12 @@ class Settings(BaseSettings):
     # false: only the very first sign-up creates an organisation; later people need an invite.
     allow_org_signup: bool = False
 
+    # AI provider. Model names always come from the environment (check Google's docs).
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-3.5-flash-lite"
+    # Free-tier limits are shown in Google AI Studio (not published in the docs); stay under.
+    ai_requests_per_minute: int = 6
+
     @property
     def jwt_issuer(self) -> str:
         return f"{self.supabase_url.rstrip('/')}/auth/v1"

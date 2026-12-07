@@ -21,3 +21,7 @@ coverage/
 *.log
 .claude/settings.local.json
 *.db
+
+# evaluation: mock runs are not evidence and are not committed
+backend/evaluation/results/*mock*
+backend/evaluation/results/*.tmp

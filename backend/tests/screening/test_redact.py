@@ -100,3 +100,48 @@ def test_name_label_line_is_captured():
 def test_redaction_counts_are_reported():
     res = redact(RESUME)
     assert res.removed["email"] == 1 and res.removed["phone"] == 1 and res.removed["address"] >= 1
+
+
+@pytest.mark.parametrize(
+    ("src", "expected"),
+    [
+        ("He maintained the lathes.", "They maintained the lathes."),
+        ("She is open to shift work.", "They is open to shift work."),
+        ("His references are available.", "Their references are available."),
+        ("Her references are available.", "Their references are available."),
+        ("Colleagues describe him as dependable.", "Colleagues describe them as dependable."),
+        ("Colleagues describe her as dependable.", "Colleagues describe them as dependable."),
+        ("The team trusted her to run nights.", "The team trusted them to run nights."),
+        ("She repaired it herself.", "They repaired it themselves."),
+        ("The tools are his.", "The tools are their."),
+    ],
+)
+def test_pronouns_are_neutralised(src, expected):
+    assert redact(src).text == expected
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "Cheerful, thorough and helpful with patients",
+        "Worked on the Shearer line and the Hershey account",
+        "Heat treatment and heater maintenance",
+        "Wrote the theirs-and-ours rota",
+    ],
+)
+def test_words_that_merely_contain_pronouns_are_untouched(line):
+    assert redact(line).text == line
+
+
+def test_swapping_name_and_gender_markers_gives_identical_redacted_text():
+    a = (
+        "Mr. Daniel Okonkwo\ndaniel.okonkwo@example.com | (415) 555 0142 011\n"
+        "Gender: Male\nHe is open to shift work. His references are on request. "
+        "Colleagues describe him as dependable.\nMaintained CNC lathes."
+    )
+    b = (
+        "Ms. Priya Mehta\npriya.mehta@example.com | (415) 555 0142 011\n"
+        "Gender: Female\nShe is open to shift work. Her references are on request. "
+        "Colleagues describe her as dependable.\nMaintained CNC lathes."
+    )
+    assert redact(a).text == redact(b).text

@@ -14,6 +14,25 @@ class LLMProvider(Protocol):
         ...
 
 
+class ProviderError(Exception):
+    """The AI call failed. `transient` errors are worth retrying with backoff."""
+
+    def __init__(self, message: str, *, transient: bool = False):
+        super().__init__(message)
+        self.transient = transient
+
+
+class RateLimitError(ProviderError):
+    def __init__(self, message: str, *, retry_after: float | None = None, daily: bool = False):
+        super().__init__(message, transient=not daily)
+        self.retry_after = retry_after
+        self.daily = daily
+
+
+class DailyLimitReached(ProviderError):
+    """No more AI calls today (or the limit stayed hit after every retry). Resume later."""
+
+
 class MockProvider:
     """Deterministic stand-in. Costs nothing.
 

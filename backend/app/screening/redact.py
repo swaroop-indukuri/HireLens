@@ -117,6 +117,37 @@ def guess_name(text: str) -> str | None:
     return None
 
 
+PRONOUN = re.compile(r"\b(he|she|him|himself|herself|hers|his|her)\b(?=(\W+(\w+))?)", re.I)
+_THEY = {"he": "they", "she": "they", "him": "them", "himself": "themselves",
+         "herself": "themselves", "hers": "theirs", "his": "their"}  # fmt: skip
+# After "her", these words mean it is the object pronoun ("assisted her in..."), not the
+# possessive ("her team").
+_NOT_NOUN = {"to", "in", "on", "at", "for", "with", "and", "as", "by", "from", "that", "but",
+             "or", "because", "after", "before", "when", "while", "if", "so", "than", "into",
+             "during", "about", "through", "over", "under", "of"}  # fmt: skip
+
+
+def neutralise_pronouns(text: str) -> tuple[str, int]:
+    """he/she/his/her/him -> they/their/them, so gender cannot reach the AI through pronouns."""
+    count = 0
+
+    def repl(m: re.Match) -> str:
+        nonlocal count
+        word = m.group(1)
+        low = word.lower()
+        if low == "her":
+            nxt = (m.group(3) or "").lower()
+            new = "them" if (not nxt or nxt in _NOT_NOUN) else "their"
+        else:
+            new = _THEY[low]
+        count += 1
+        if word.isupper() and len(word) > 1:
+            return new.upper()
+        return new.capitalize() if word[0].isupper() else new
+
+    return PRONOUN.sub(repl, text), count
+
+
 def _phone_ok(m: str) -> bool:
     digits = re.sub(r"\D", "", m)
     if not (10 <= len(digits) <= 15 or (m.lstrip().startswith("+") and 8 <= len(digits) <= 15)):
@@ -200,4 +231,7 @@ def redact(text: str, known_name: str | None = None) -> RedactionResult:
         pattern = re.compile(rf"(?<!\w){body}(?!\w)", re.I)
         t = collect(pattern, t, "[NAME]", None)
 
+    t, n_pronouns = neutralise_pronouns(t)
+    if n_pronouns:
+        removed["pronoun"] = n_pronouns
     return RedactionResult(text=t, contact=contact, removed=removed)

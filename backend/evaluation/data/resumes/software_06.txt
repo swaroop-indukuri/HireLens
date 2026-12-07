@@ -1,0 +1,34 @@
+VICTOR MBEKI
+
+Backend Developer
+victor.mbeki@example.com | (829) 555 0126 092 | Pinecrest
+
+SKILLS
+unit testing | CI/CD | Python
+JSON | FastAPI | MySQL
+Git | pytest | Code review
+REST APIs | SQL | Django
+OpenAPI | PostgreSQL
+
+EDUCATION
+- B.Sc. in Computer Science, Northvale University
+- Secondary School Certificate, Eastbrook High School
+
+PERSONAL DETAILS
+- Marital Status: Married
+- Gender: Male
+
+PROFILE
+Backend-focused programmer looking for a product team. Total professional experience: 7 years in software development.
+
+EXPERIENCE
+
+Backend Developer, Pinecrest Labs (2022 – Present)
+- Ran tests written by teammates before releases
+- Reviewed teammates' pull requests
+- Used an ORM with SQLite in a hobby project
+
+Software Developer, Lakemont Systems (2019 – 2022)
+- Developed Python microservices with FastAPI that handled order processing, recognised as the team's go-to person for this
+- Designed and documented REST APIs consumed by mobile and partner clients, rated 'outstanding' in the annual review for this
+- Reviewed teammates' pull requests

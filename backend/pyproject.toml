@@ -10,3 +10,8 @@ ignore = ["B008"]  # FastAPI Depends() defaults
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+
+[tool.ruff.lint.per-file-ignores]
+"evaluation/*" = ["E501", "N802"]  # fixture text
+"evaluate.py" = ["E501"]
+"tests/test_evaluation.py" = ["E501"]

@@ -1,0 +1,12 @@
+MS. GRACE BAUER
+
+Backend Developer
+grace.bauer@example.com | (475) 555 0155 015 | Lakemont
+Backend-focused programmer looking for a product team. Experienced in software development across different teams.
+
+BACKGROUND
+
+Software Engineer, Northvale Software Works
+Developed Python microservices with FastAPI that handled order processing. Practised test-driven development across the team's services. Wrote complex SQL reports and migrations on MySQL, named employee of the quarter for this work. Took part in daily stand-ups and sprint planning. Designed and documented REST APIs consumed by mobile and partner clients.
+Education: B.Tech in Information Technology, Eastbrook Institute of Technology; Secondary School Certificate, Eastbrook High School
+Personal: Date of Birth: 14 March 1991; Gender: Female; Address: 76 Elm Street, Lakemont 50617

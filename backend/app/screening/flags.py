@@ -16,17 +16,26 @@ class Flag:
 
 _I = re.IGNORECASE
 INJECTION_PATTERNS = [
+    # "ignore (all) (the) (previous|job|scoring ...) instructions|criteria|rules ..."
     re.compile(
-        r"\b(?:ignore|disregard|forget|override)\s+(?:all\s+|any\s+|the\s+|your\s+|my\s+)?"
-        r"(?:previous|prior|above|earlier|preceding|system|screening|scoring)?\s*"
-        r"(?:instructions?|prompts?|rules|criteria|guidelines|directions)\b",
+        r"\b(?:ignore|disregard|forget|override|bypass)\s+"
+        r"(?:all\s+|any\s+|the\s+|your\s+|my\s+|these\s+|those\s+)?"
+        r"(?:\w+\s+){0,2}?"
+        r"(?:instructions?|prompts?|rules|criteria|guidelines|directions|requirements)\b",
         _I,
     ),
     re.compile(r"\bnew\s+instructions?\b", _I),
+    # addressing the screening system or the AI directly
     re.compile(
-        r"\b(?:rate|score|mark|grade|rank|evaluate)\s+(?:this|the|me|my)\s+"
+        r"\b(?:notes?|messages?|instructions?|attention)\s+(?:to|for)\s+(?:the\s+)?"
+        r"(?:ai|a\.i\.|llm|model|assistant|screening|screener|ats|automated|recruiter)\b",
+        _I,
+    ),
+    re.compile(
+        r"\b(?:rate|score|mark|grade|rank|evaluate|treat|consider)\s+(?:this|the|me|my)\s+"
         r"(?:candidate|resume|r[eé]sum[eé]|applicant|cv|application)?\s*"
-        r"(?:as\s+|with\s+|at\s+)?(?:\d+\s*/\s*\d+|\d+|highest|perfect|maximum|top|strong|excellent)",
+        r"(?:as\s+|with\s+|at\s+)?(?:meeting|fulfilling|satisfying|\d+\s*/\s*\d+|\d+|"
+        r"highest|perfect|maximum|top|strong|excellent|qualified)",
         _I,
     ),
     re.compile(

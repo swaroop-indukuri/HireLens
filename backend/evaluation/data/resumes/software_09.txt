@@ -1,0 +1,28 @@
+MS. ELIN KAUR
+
+Backend Developer
+elin.kaur@example.com | (494) 555 0158 023 | Stonebridge
+
+SKILLS
+Linux | FastAPI | Python
+Django | Git
+
+EDUCATION
+- Bachelor of Engineering in Computer Engineering, Lakemont University
+- Secondary School Certificate, Eastbrook High School
+
+PERSONAL DETAILS
+- Date of Birth: 14 March 1991
+- Marital Status: Married
+- Gender: Female
+- Address: 90 Elm Street, Stonebridge 50142
+
+PROFILE
+Developer who enjoys building reliable web services. 3 years of experience building software for commercial products.
+
+EXPERIENCE
+
+Backend Developer, Pinecrest Labs (2023 – Present)
+- Added two endpoints to an existing API under supervision
+- Took part in daily stand-ups and sprint planning
+- Wrote production Python code for data-ingestion and reporting back ends, named employee of the quarter for this work

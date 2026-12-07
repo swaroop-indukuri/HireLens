@@ -1,0 +1,16 @@
+KENJI MBEKI
+
+Junior Developer
+kenji.mbeki@example.com | (874) 555 0115 016 | Stonebridge
+
+ABOUT
+Developer who enjoys building reliable web services. Completed a 6-month internship at a software firm. Colleagues describe him as dependable.
+
+EXPERIENCE
+
+Software Engineer, Pinecrest Labs (Jun 2026 - Present)
+He wrote basic SELECT and INSERT queries in coursework. He consumed third-party REST APIs in a student project.
+
+EDUCATION
+- B.Sc. in Computer Science, Northvale University
+- Secondary School Certificate, Eastbrook High School
