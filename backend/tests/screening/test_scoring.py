@@ -66,6 +66,7 @@ def test_band_boundaries_are_inclusive():
 
 def test_default_thresholds_70_and_40():
     crit = [Criterion(id=str(i), name="n", weight=1) for i in range(10)]
+
     # 10 criteria, 28/40 -> 70.0 exactly ; 16/40 -> 40.0 exactly ; 15/40 -> 37.5
     def band(total_rating_points):
         vals = [4] * (total_rating_points // 4) + [total_rating_points % 4]

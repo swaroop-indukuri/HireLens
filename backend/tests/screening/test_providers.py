@@ -13,9 +13,7 @@ from app.screening.provider import (
 from app.screening.resilience import CachingProvider, ThrottledProvider
 
 OK_BODY = {
-    "candidates": [
-        {"finishReason": "STOP", "content": {"parts": [{"text": '{"ok": true}'}]}}
-    ]
+    "candidates": [{"finishReason": "STOP", "content": {"parts": [{"text": '{"ok": true}'}]}}]
 }
 
 

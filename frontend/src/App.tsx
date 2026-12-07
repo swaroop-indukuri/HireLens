@@ -3,6 +3,8 @@ import { Route, Routes } from 'react-router-dom'
 import RequireAuth from './auth/RequireAuth'
 import Layout from './components/Layout'
 import Home from './pages/Home'
+import JobDetail from './pages/JobDetail'
+import JobNew from './pages/JobNew'
 import Jobs from './pages/Jobs'
 import Login from './pages/Login'
 import NotFound from './pages/NotFound'
@@ -21,6 +23,8 @@ export default function App() {
         <Route path="onboarding" element={<Onboarding />} />
         <Route element={<RequireAuth />}>
           <Route path="jobs" element={<Jobs />} />
+          <Route path="jobs/new" element={<JobNew />} />
+          <Route path="jobs/:jobId" element={<JobDetail />} />
         </Route>
         <Route path="*" element={<NotFound />} />
       </Route>

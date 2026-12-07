@@ -14,9 +14,12 @@ export async function fetchHealth(): Promise<Health> {
 
 export class ApiError extends Error {
   status: number
-  constructor(status: number, message: string) {
+  /** The raw `detail` from the API: a string, or an object such as {code, message, ...}. */
+  detail: unknown
+  constructor(status: number, message: string, detail?: unknown) {
     super(message)
     this.status = status
+    this.detail = detail
   }
 }
 
@@ -28,14 +31,18 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   if (init.body) headers.set('Content-Type', 'application/json')
   const res = await fetch(`${API_URL}${path}`, { ...init, headers })
   if (!res.ok) {
-    let detail = `HTTP ${res.status}`
+    let message = `HTTP ${res.status}`
+    let detail: unknown
     try {
       const body = await res.json()
-      if (typeof body.detail === 'string') detail = body.detail
+      detail = body.detail
+      if (typeof detail === 'string') message = detail
+      else if (detail && typeof (detail as { message?: unknown }).message === 'string')
+        message = (detail as { message: string }).message
     } catch {
       /* not JSON */
     }
-    throw new ApiError(res.status, detail)
+    throw new ApiError(res.status, message, detail)
   }
   return res.status === 204 ? (undefined as T) : ((await res.json()) as T)
 }

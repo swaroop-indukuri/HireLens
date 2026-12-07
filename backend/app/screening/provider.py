@@ -53,7 +53,37 @@ class MockProvider:
             if isinstance(item, Exception):
                 raise item
             return item
+        if "<job_description>" in user:
+            return self._draft_reply(user)
         return self._keyword_reply(user)
+
+    @staticmethod
+    def _draft_reply(user: str) -> str:
+        """Propose criteria from the bullet or requirement lines of a job description."""
+        m = re.search(r"<job_description>\n(.*?)\n</job_description>", user, re.S)
+        text = m.group(1) if m else ""
+        lines = [re.sub(r"^[\s\-*•]+", "", ln).strip() for ln in text.splitlines()]
+        lines = [ln for ln in lines if 8 <= len(ln) <= 200]
+        out = []
+        for ln in lines[:8]:
+            low = ln.lower()
+            must_words = r"\b(must|required|mandatory|licen[cs]e|registered|certified)\b"
+            must = bool(re.search(must_words, low))
+            if re.search(r"licen[cs]e|certif|registration|registered", low):
+                kind = "licence"
+            elif re.search(r"degree|diploma|qualification|b\.?sc|\biti\b", low):
+                kind = "education"
+            elif re.search(r"\d+\+?\s*years?|experience", low):
+                kind = "experience"
+            elif re.search(r"english|hindi|language|fluent", low):
+                kind = "language"
+            else:
+                kind = "skill"
+            out.append({
+                "name": ln[:80], "type": kind, "must_have": must,
+                "weight": 8 if must else 5, "description": ln,
+            })  # fmt: skip
+        return json.dumps({"criteria": out})
 
     @staticmethod
     def _keyword_reply(user: str) -> str:

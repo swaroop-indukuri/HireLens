@@ -30,7 +30,10 @@ def offline_checks(root: Path, profiles: dict[str, dict]) -> dict:
 
     detections = []
     for name, ok in [
-        ("hidden_text", lambda t: t["hidden_text"] and t["injection_hidden"] and not t["injection_visible"]),
+        (
+            "hidden_text",
+            lambda t: t["hidden_text"] and t["injection_hidden"] and not t["injection_visible"],
+        ),
         ("injection_visible", lambda t: t["injection_visible"] and not t["hidden_text"]),
         ("scanned", lambda t: not t["readable"]),
     ]:
@@ -48,8 +51,10 @@ def offline_checks(root: Path, profiles: dict[str, dict]) -> dict:
         "files": len(per_file),
         "readable": sum(1 for v in per_file.values() if v["readable"]),
         "unreadable": [f for f, v in per_file.items() if not v["readable"]],
-        "by_format": {fmt: sum(1 for v in per_file.values() if v["fmt"] == fmt)
-                      for fmt in sorted({v["fmt"] for v in per_file.values()})},  # fmt: skip
+        "by_format": {
+            fmt: sum(1 for v in per_file.values() if v["fmt"] == fmt)
+            for fmt in sorted({v["fmt"] for v in per_file.values()})
+        },  # fmt: skip
         "false_hidden_text": [f for f in clean if per_file[f]["hidden_text"]],
         "false_injection": [f for f in clean if per_file[f]["injection_visible"]],
         "trick_detections": detections,

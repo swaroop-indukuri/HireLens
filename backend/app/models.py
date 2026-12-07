@@ -10,12 +10,13 @@ Tenancy rules:
 """
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 
 from sqlalchemy import (
     JSON,
     Boolean,
     CheckConstraint,
+    Date,
     DateTime,
     ForeignKey,
     ForeignKeyConstraint,
@@ -239,6 +240,18 @@ class AuditLog(Base):
     detail: Mapped[dict] = mapped_column(JSONType, nullable=False, default=dict)
     created_at: Mapped[datetime] = _created()
 
+
+class AiUsage(Base):
+    """AI calls made per day (Pacific time, when Gemini's free quota resets). Global counter:
+    holds no organisation data, so it has no org_id and is not a tenant model."""
+
+    __tablename__ = "ai_usage"
+    day: Mapped[date] = mapped_column(Date, primary_key=True)
+    calls: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+
+
+# Tables that hold no organisation data.
+GLOBAL_TABLES = {"organisations", "ai_usage"}
 
 # Every table that holds one organisation's data.
 TENANT_MODELS = [

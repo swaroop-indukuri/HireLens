@@ -227,7 +227,9 @@ def test_scanned_file_needs_attention_and_never_calls_the_ai():
 
 def test_screen_one_flags_injection_and_hidden_text(profiles):
     provider = MockProvider()
-    inj = runner.screen_one(REAL / "resumes/mechanical_T3_injection_visible.txt", "mechanical", provider)
+    inj = runner.screen_one(
+        REAL / "resumes/mechanical_T3_injection_visible.txt", "mechanical", provider
+    )
     assert "prompt_injection" in {f["kind"] for f in inj["flags"]}
     hid = runner.screen_one(REAL / "resumes/software_T2_hidden_text.pdf", "software", provider)
     kinds = {f["kind"] for f in hid["flags"]}
@@ -316,7 +318,9 @@ def test_report_marks_mock_runs_and_incomplete_runs():
 
 def test_readme_block_replaces_in_place_and_appends_when_missing(tmp_path):
     readme = tmp_path / "README.md"
-    readme.write_text(f"# T\n\nbefore\n\n{report.START}\nold\n{report.END}\n\nafter\n", encoding="utf-8")
+    readme.write_text(
+        f"# T\n\nbefore\n\n{report.START}\nold\n{report.END}\n\nafter\n", encoding="utf-8"
+    )
     block = report.readme_block(_summary("gemini"), "docs/EVALUATION.md")
     report.update_readme(readme, block)
     text = readme.read_text(encoding="utf-8")

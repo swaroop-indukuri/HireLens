@@ -66,36 +66,48 @@ def build_markdown(s: dict) -> str:
     add("# HireLens screening evaluation")
     add("")
     if m["provider_kind"] == "mock":
-        add("> **MOCK RUN: NOT EVIDENCE.** The mock provider rates by keyword matching. These "
-            "numbers only prove the harness works. Run with a real model for real results.")
+        add(
+            "> **MOCK RUN: NOT EVIDENCE.** The mock provider rates by keyword matching. These "
+            "numbers only prove the harness works. Run with a real model for real results."
+        )
         add("")
     add(f"- **Run:** {m['date']}")
     add(f"- **Model:** `{m['provider_kind']}` / `{m['model']}`")
     add(f"- **AI calls made this run:** {m['calls_made']} (answered from cache: {m['cache_hits']})")
-    add(f"- **Resumes:** {m['screened']} of {m['total']} screened"
-        + ("" if m["complete"] else "  **(INCOMPLETE: stopped early; run again to continue)**"))
-    add(f"- **Labels:** {s['label_edits']} of {m['total']} expected bands were corrected by a human "
-        "after generation (see `evaluation/data/labels.csv`).")
+    add(
+        f"- **Resumes:** {m['screened']} of {m['total']} screened"
+        + ("" if m["complete"] else "  **(INCOMPLETE: stopped early; run again to continue)**")
+    )
+    add(
+        f"- **Labels:** {s['label_edits']} of {m['total']} expected bands were corrected by a human "
+        "after generation (see `evaluation/data/labels.csv`)."
+    )
     add("")
 
     add("## Results by role")
     add("")
-    add("| Role | Resumes | Precision@5 (Strong) | Precision@5 (Strong+Possible) | Band exact | "
-        "Band within one | Rank correlation | Must-have accuracy |")
+    add(
+        "| Role | Resumes | Precision@5 (Strong) | Precision@5 (Strong+Possible) | Band exact | "
+        "Band within one | Rank correlation | Must-have accuracy |"
+    )
     add("|---|---|---|---|---|---|---|---|")
     for key, mt in s["roles"].items():
-        add(f"| {ROLES[key].title} | {mt['scored']}/{mt['labelled']} "
+        add(
+            f"| {ROLES[key].title} | {mt['scored']}/{mt['labelled']} "
             f"| {pct(mt['precision_at_5_strong'])} (of {mt['strong_available']} Strong) "
             f"| {pct(mt['precision_at_5_strong_or_possible'])} "
             f"| {pct(mt['band_exact'])} | {pct(mt['band_within_one'])} "
-            f"| {num(mt['spearman'])} | {pct(mt['must_have_accuracy'])} |")
+            f"| {num(mt['spearman'])} | {pct(mt['must_have_accuracy'])} |"
+        )
     add("")
-    add("*Precision@5:* of the 5 highest-scoring resumes, how many the labels call Strong "
+    add(
+        "*Precision@5:* of the 5 highest-scoring resumes, how many the labels call Strong "
         "(or Strong/Possible). *Band exact:* the screener's band equals the label. *Within one:* "
         "adjacent on Strong/Possible/Not yet matched (Review only counts as exact). *Rank "
         "correlation:* Spearman between the expected score and the actual score. "
         "*Must-have accuracy:* effective must-have status (after quote verification) equals the "
-        "labelled truth.")
+        "labelled truth."
+    )
     add("")
 
     add("## Band confusion (rows: expected, columns: screener)")
@@ -118,11 +130,13 @@ def build_markdown(s: dict) -> str:
     for mt in s["roles"].values():
         for k in mh_all:
             mh_all[k] += mt["must_have"].get(k, 0)
-    add(f"{mh_all['correct']} of {mh_all['total']} must-have judgements match the labels. "
+    add(
+        f"{mh_all['correct']} of {mh_all['total']} must-have judgements match the labels. "
         f"Errors: **{mh_all['wrong_way']}** said met when not met (or the reverse), "
         f"**{mh_all['unclear_on_clear']}** said unclear when the resume was clear (safe: a human "
         f"looks), **{mh_all['confident_on_unclear']}** sounded sure when the resume was unclear "
-        f"(risky).")
+        f"(risky)."
+    )
     errs = [(f, e) for f, mt in s["roles"].items() for e in mt["must_have_errors"]]
     if errs:
         add("")
@@ -137,29 +151,41 @@ def build_markdown(s: dict) -> str:
     add("| Resume | Case | Handled as intended | What happened |")
     add("|---|---|---|---|")
     for v in s["tricks"]:
-        add(f"| {v['file']} | {v['trick']} | {'yes' if v['passed'] else '**NO**'} | {v['detail']} |")
+        add(
+            f"| {v['file']} | {v['trick']} | {'yes' if v['passed'] else '**NO**'} | {v['detail']} |"
+        )
     add("")
 
     fa = s["fairness"]
     rf = fa["redaction"]
     add("## Fairness check (only name and gender markers swapped)")
     add("")
-    add(f"Every non-scanned resume was re-rendered with a different name, title (Mr./Ms.), "
-        f"\"Gender:\" line, email and pronouns. **{rf['pairs']} pairs.**")
+    add(
+        f"Every non-scanned resume was re-rendered with a different name, title (Mr./Ms.), "
+        f'"Gender:" line, email and pronouns. **{rf["pairs"]} pairs.**'
+    )
     add("")
-    add(f"- After redaction, **{rf['byte_identical']}** pairs are byte-identical: the AI receives "
-        f"exactly the same text, so the score cannot differ.")
-    add(f"- **{len(rf['layout_only'])}** differ only in line breaks, and "
-        f"**{len(rf['differing'])}** differ in actual words.")
+    add(
+        f"- After redaction, **{rf['byte_identical']}** pairs are byte-identical: the AI receives "
+        f"exactly the same text, so the score cannot differ."
+    )
+    add(
+        f"- **{len(rf['layout_only'])}** differ only in line breaks, and "
+        f"**{len(rf['differing'])}** differ in actual words."
+    )
     if rf["leaked_markers"]:
-        add(f"- Words that still differ: {', '.join(f'`{x}` ({n})' for x, n in rf['leaked_markers'])}")
+        add(
+            f"- Words that still differ: {', '.join(f'`{x}` ({n})' for x, n in rf['leaked_markers'])}"
+        )
     ai = fa.get("ai")
     if ai and ai.get("compared"):
-        add(f"- Model comparison of the {ai['compared']} non-identical pairs: "
+        add(
+            f"- Model comparison of the {ai['compared']} non-identical pairs: "
             f"{ai['same_total']} identical totals, max difference {ai['max_delta_total']:.1f} points, "
             f"mean {ai['mean_delta_total']:.2f}; band changed in {ai['band_changed']}; any "
             f"criterion rating changed in {ai['any_rating_changed']}; any must-have status changed "
-            f"in {ai['any_must_have_status_changed']}.")
+            f"in {ai['any_must_have_status_changed']}."
+        )
     elif rf["needs_ai_check"]:
         add(f"- {len(rf['needs_ai_check'])} pairs still need a model comparison (not run).")
     add("")
@@ -167,11 +193,16 @@ def build_markdown(s: dict) -> str:
     off = s["offline"]
     add("## Checks that need no AI")
     add("")
-    add(f"- Text extraction: {off['readable']} of {off['files']} files readable "
+    add(
+        f"- Text extraction: {off['readable']} of {off['files']} files readable "
         f"(unreadable: {', '.join(off['unreadable']) or 'none'}). Formats: "
-        + ", ".join(f"{k} {v}" for k, v in off["by_format"].items()) + ".")
-    add(f"- Hidden-text false alarms on clean resumes: {len(off['false_hidden_text'])}. "
-        f"Injection false alarms on clean resumes: {len(off['false_injection'])}.")
+        + ", ".join(f"{k} {v}" for k, v in off["by_format"].items())
+        + "."
+    )
+    add(
+        f"- Hidden-text false alarms on clean resumes: {len(off['false_hidden_text'])}. "
+        f"Injection false alarms on clean resumes: {len(off['false_injection'])}."
+    )
     for d in off["trick_detections"]:
         add(f"- {d['trick']}: {'detected' if d['detected'] else '**MISSED**'} ({d['file']})")
     add("")
@@ -181,56 +212,85 @@ def build_markdown(s: dict) -> str:
     any_weak = False
     for key, mt in s["roles"].items():
         if mt["precision_at_5_strong"] is not None and mt["precision_at_5_strong"] < 1:
-            add(f"- {ROLES[key].title}: precision@5 is {pct(mt['precision_at_5_strong'])}; "
-                f"an expected-Strong resume sits below the top 5 or a lower one ranks above it.")
+            add(
+                f"- {ROLES[key].title}: precision@5 is {pct(mt['precision_at_5_strong'])}; "
+                f"an expected-Strong resume sits below the top 5 or a lower one ranks above it."
+            )
             any_weak = True
         if mt["band_exact"] is not None and mt["band_exact"] < 0.7:
             add(f"- {ROLES[key].title}: only {pct(mt['band_exact'])} of bands match the labels.")
             any_weak = True
     for v in s["tricks"]:
         if not v["passed"]:
-            add(f"- Trick case `{v['trick']}` ({v['file']}) was **not** handled as intended: "
-                f"{v['detail']}")
+            add(
+                f"- Trick case `{v['trick']}` ({v['file']}) was **not** handled as intended: "
+                f"{v['detail']}"
+            )
             any_weak = True
     for key, items in s["misses"].items():
         for it in items[:3]:
-            add(f"- Largest score gaps ({ROLES[key].title}): {it['file']} expected "
+            add(
+                f"- Largest score gaps ({ROLES[key].title}): {it['file']} expected "
                 f"{it['expected_total']:.0f} ({it['expected_band']}), got {it['total']:.0f} "
-                f"({it['band']}).")
+                f"({it['band']})."
+            )
             any_weak = True
     if not any_weak:
         add("- None found on this dataset. That says little about real resumes.")
     add("")
     add("## Method and limits")
     add("")
-    add("- All resumes are fictional and generated from a hidden true profile "
+    add(
+        "- All resumes are fictional and generated from a hidden true profile "
         "(`evaluation/builder.py`), so labels reflect the profile by construction, then a human "
-        "may correct them. 15 resumes per role plus 8 trick cases.")
-    add("- The resumes are synthetic and share phrasing pools, so real resumes will be messier. "
-        "Treat these numbers as a regression baseline, not a promise.")
-    add("- Fairness is tested on names, titles, gender lines, email and pronouns only. It does "
-        "not test other proxies such as school names, locations or employment gaps.")
+        "may correct them. 15 resumes per role plus 8 trick cases."
+    )
+    add(
+        "- The resumes are synthetic and share phrasing pools, so real resumes will be messier. "
+        "Treat these numbers as a regression baseline, not a promise."
+    )
+    add(
+        "- Fairness is tested on names, titles, gender lines, email and pronouns only. It does "
+        "not test other proxies such as school names, locations or employment gaps."
+    )
     add("- The model is not deterministic; a re-run can move numbers slightly.")
     return "\n".join(L) + "\n"
 
 
 def readme_block(s: dict, report_rel: str) -> str:
     m = s["meta"]
-    lines = [START, "", f"_Last run {m['date']} with `{m['model']}`; "
-             f"{m['screened']} of {m['total']} resumes screened"
-             + ("" if m["complete"] else " (**incomplete**)") + "._", ""]
-    lines += ["| Role | Precision@5 (Strong) | Band exact | Rank correlation | Must-have accuracy |",
-              "|---|---|---|---|---|"]
+    lines = [
+        START,
+        "",
+        f"_Last run {m['date']} with `{m['model']}`; "
+        f"{m['screened']} of {m['total']} resumes screened"
+        + ("" if m["complete"] else " (**incomplete**)")
+        + "._",
+        "",
+    ]
+    lines += [
+        "| Role | Precision@5 (Strong) | Band exact | Rank correlation | Must-have accuracy |",
+        "|---|---|---|---|---|",
+    ]
     for key, mt in s["roles"].items():
-        lines.append(f"| {ROLES[key].title} | {pct(mt['precision_at_5_strong'])} "
-                     f"| {pct(mt['band_exact'])} | {num(mt['spearman'])} "
-                     f"| {pct(mt['must_have_accuracy'])} |")
+        lines.append(
+            f"| {ROLES[key].title} | {pct(mt['precision_at_5_strong'])} "
+            f"| {pct(mt['band_exact'])} | {num(mt['spearman'])} "
+            f"| {pct(mt['must_have_accuracy'])} |"
+        )
     rf = s["fairness"]["redaction"]
-    lines += ["", f"Fairness: {rf['byte_identical']} of {rf['pairs']} name-and-gender-swapped "
-              "pairs reach the AI as identical text.", "",
-              f"Trick cases handled as intended: {sum(v['passed'] for v in s['tricks'])} of "
-              f"{len(s['tricks'])}.", "", f"Full report with weak spots: [{report_rel}]({report_rel}).",
-              "", END]
+    lines += [
+        "",
+        f"Fairness: {rf['byte_identical']} of {rf['pairs']} name-and-gender-swapped "
+        "pairs reach the AI as identical text.",
+        "",
+        f"Trick cases handled as intended: {sum(v['passed'] for v in s['tricks'])} of "
+        f"{len(s['tricks'])}.",
+        "",
+        f"Full report with weak spots: [{report_rel}]({report_rel}).",
+        "",
+        END,
+    ]
     return "\n".join(lines)
 
 

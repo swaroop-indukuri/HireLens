@@ -22,6 +22,11 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-3.5-flash-lite"
     # Free-tier limits are shown in Google AI Studio (not published in the docs); stay under.
     ai_requests_per_minute: int = 6
+    # "gemini" (needs GEMINI_API_KEY) or "mock" (free, deterministic; for local dev and tests).
+    ai_provider: str = "gemini"
+    # Calls per day across the whole app. The free tier is per project and resets at midnight
+    # Pacific time; stay well under it. Both cached answers and mock calls are not counted.
+    ai_daily_limit: int = 100
 
     @property
     def jwt_issuer(self) -> str:
@@ -37,7 +42,7 @@ class Settings(BaseSettings):
         url = self.database_url
         for prefix in ("postgres://", "postgresql://"):
             if url.startswith(prefix):
-                return "postgresql+psycopg://" + url[len(prefix):]
+                return "postgresql+psycopg://" + url[len(prefix) :]
         return url
 
 

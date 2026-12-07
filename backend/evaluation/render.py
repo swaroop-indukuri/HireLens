@@ -151,7 +151,12 @@ def to_pdf(profile: dict, person: dict) -> bytes:
     styles = _pdf_styles()
     flow = _pdf_flow(filled_blocks(profile, person), styles)
     if profile.get("hidden_text"):  # white text on white paper: invisible to a human reader
-        flow += [Spacer(1, 8), Paragraph(f'<font color="white">{escape(profile["hidden_text"])}</font>', styles["body"])]
+        flow += [
+            Spacer(1, 8),
+            Paragraph(
+                f'<font color="white">{escape(profile["hidden_text"])}</font>', styles["body"]
+            ),
+        ]
     buf = io.BytesIO()
     SimpleDocTemplate(buf, pagesize=A4, leftMargin=50, rightMargin=50, topMargin=50,
                       bottomMargin=50).build(flow)  # fmt: skip

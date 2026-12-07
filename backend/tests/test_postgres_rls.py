@@ -29,9 +29,7 @@ def test_migrations_enable_rls_everywhere():
         c.execute(text(f'CREATE SCHEMA "{schema}"'))
     try:
         env = {**os.environ, "DATABASE_URL": scoped}
-        subprocess.run(
-            [sys.executable, "-m", "alembic", "upgrade", "head"], check=True, env=env
-        )
+        subprocess.run([sys.executable, "-m", "alembic", "upgrade", "head"], check=True, env=env)
         with admin.connect() as c:
             rows = c.execute(
                 text(

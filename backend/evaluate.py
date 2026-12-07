@@ -43,8 +43,10 @@ def build_provider(kind: str, max_calls: int | None):
     if kind == "mock":
         return MockProvider(), {"kind": "mock", "model": "mock-keyword"}, None
     if not settings.gemini_api_key:
-        sys.exit("GEMINI_API_KEY is not set. Set it in your terminal (never in a committed file), "
-                 "or use --provider mock for a free harness check, or --offline.")
+        sys.exit(
+            "GEMINI_API_KEY is not set. Set it in your terminal (never in a committed file), "
+            "or use --provider mock for a free harness check, or --offline."
+        )
     inner: LLMProvider = GeminiProvider(settings.gemini_api_key, settings.gemini_model)
     if max_calls is not None:
         inner = BudgetProvider(inner, max_calls)
@@ -64,7 +66,9 @@ def main() -> int:
     ap.add_argument("--offline", action="store_true", help="only checks that need no AI")
     ap.add_argument("--roles", nargs="*", choices=list(dataset.BASE), help="limit to some roles")
     ap.add_argument("--max-calls", type=int, help="stop after this many real AI calls")
-    ap.add_argument("--no-fairness-ai", action="store_true", help="skip the real-model fairness run")
+    ap.add_argument(
+        "--no-fairness-ai", action="store_true", help="skip the real-model fairness run"
+    )
     ap.add_argument("--regenerate", action="store_true", help="rewrite the dataset files first")
     ap.add_argument("--no-readme", action="store_true", help="do not touch README.md")
     args = ap.parse_args()
@@ -78,11 +82,15 @@ def main() -> int:
     root = dataset.DATA
 
     print("Offline checks (no AI) ...", flush=True)
-    off = offline_checks(root, {f: p for f, p in profiles.items() if f in {x["file"] for x in labels}})
+    off = offline_checks(
+        root, {f: p for f, p in profiles.items() if f in {x["file"] for x in labels}}
+    )
     rf = off["redaction_fairness"]
-    print(f"  readable {off['readable']}/{off['files']} | fairness pairs identical after redaction "
-          f"{rf['byte_identical']}/{rf['pairs']} | tricks detected "
-          f"{sum(d['detected'] for d in off['trick_detections'])}/{len(off['trick_detections'])}")
+    print(
+        f"  readable {off['readable']}/{off['files']} | fairness pairs identical after redaction "
+        f"{rf['byte_identical']}/{rf['pairs']} | tricks detected "
+        f"{sum(d['detected'] for d in off['trick_detections'])}/{len(off['trick_detections'])}"
+    )
     if args.offline:
         print(json.dumps({k: v for k, v in off.items() if k != "redaction_fairness"}, indent=1))
         return 0
@@ -111,23 +119,33 @@ def main() -> int:
                if not args.roles or k in args.roles}  # fmt: skip
     summary = {
         "meta": {
-            "date": dt.date.today().isoformat(), "provider_kind": pmeta["kind"],
-            "model": pmeta["model"], "total": len(items), "screened": len(rows), "complete": complete,
-            "calls_made": stats[0].calls if stats else sum(r.get("ai_calls", 0) for r in outcomes.values()),
+            "date": dt.date.today().isoformat(),
+            "provider_kind": pmeta["kind"],
+            "model": pmeta["model"],
+            "total": len(items),
+            "screened": len(rows),
+            "complete": complete,
+            "calls_made": stats[0].calls
+            if stats
+            else sum(r.get("ai_calls", 0) for r in outcomes.values()),
             "cache_hits": stats[1].hits if stats else 0,
         },  # fmt: skip
         "label_edits": sum(1 for r in labels if r["expected_band"] != r["generated_band"]),
         "roles": {k: metrics.role_metrics(v) for k, v in by_role.items()},
         "misses": {k: metrics.biggest_misses(v) for k, v in by_role.items()},
         "tricks": report.trick_verdicts(rows),
-        "fairness": {"redaction": rf, "ai": fairness.summarise_ai_check(list(fa_results.values())),
-                     "ai_pairs": fa_results},
+        "fairness": {
+            "redaction": rf,
+            "ai": fairness.summarise_ai_check(list(fa_results.values())),
+            "ai_pairs": fa_results,
+        },
         "offline": {k: v for k, v in off.items() if k != "redaction_fairness"},
     }
     RESULTS.mkdir(parents=True, exist_ok=True)
     runner.save_outcomes(RESULTS / f"outcomes_{pmeta['kind']}.json", outcomes, summary["meta"])
     (RESULTS / f"summary_{pmeta['kind']}.json").write_text(
-        json.dumps(summary, indent=1, default=str), encoding="utf-8")
+        json.dumps(summary, indent=1, default=str), encoding="utf-8"
+    )
 
     md = report.build_markdown(summary)
     if pmeta["kind"] == "mock":
@@ -139,12 +157,16 @@ def main() -> int:
         out.parent.mkdir(exist_ok=True)
         out.write_text(md, encoding="utf-8")
         if not args.no_readme:
-            report.update_readme(ROOT / "README.md", report.readme_block(summary, "docs/EVALUATION.md"))
+            report.update_readme(
+                ROOT / "README.md", report.readme_block(summary, "docs/EVALUATION.md")
+            )
         print(f"\nReport written to {out}")
     if not complete:
         left = len(items) - len(rows)
-        print(f"INCOMPLETE: {left} resumes (or fairness pairs) not screened yet. "
-              "Run the same command again later to continue; nothing is repeated.")
+        print(
+            f"INCOMPLETE: {left} resumes (or fairness pairs) not screened yet. "
+            "Run the same command again later to continue; nothing is repeated."
+        )
         return 2
     return 0
 

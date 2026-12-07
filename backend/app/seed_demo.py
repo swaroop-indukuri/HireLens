@@ -38,9 +38,7 @@ def seed(db: Session, demo_auth_user_id: uuid.UUID, email: str | None = None) ->
         db.flush()
 
     if db.scalar(select(User).where(User.auth_user_id == demo_auth_user_id)) is None:
-        db.add(
-            User(org_id=org.id, auth_user_id=demo_auth_user_id, email=email, role="viewer")
-        )
+        db.add(User(org_id=org.id, auth_user_id=demo_auth_user_id, email=email, role="viewer"))
 
     if db.scalar(select(Job).where(Job.org_id == org.id)) is None:
         job = Job(
@@ -64,8 +62,13 @@ def seed(db: Session, demo_auth_user_id: uuid.UUID, email: str | None = None) ->
         ):
             db.add(
                 Criterion(
-                    org_id=org.id, job_id=job.id, name=name, type=type_, must_have=must,
-                    weight=weight, position=pos,
+                    org_id=org.id,
+                    job_id=job.id,
+                    name=name,
+                    type=type_,
+                    must_have=must,
+                    weight=weight,
+                    position=pos,
                 )  # fmt: skip
             )
     db.commit()
@@ -162,17 +165,23 @@ def seed_evaluation(
             ids = crit_ids[p["role"]]
             db.add(
                 Score(
-                    org_id=org.id, candidate_id=cand.id,
+                    org_id=org.id,
+                    candidate_id=cand.id,
                     ratings={ids[cid]: r for cid, r in out["ratings"].items()},
-                    profile=out["profile"], flags=out["flags"], total=out["total"],
-                    band=out["band"], prompt_hash=out["prompt_hash"],
+                    profile=out["profile"],
+                    flags=out["flags"],
+                    total=out["total"],
+                    band=out["band"],
+                    prompt_hash=out["prompt_hash"],
                 )  # fmt: skip
             )
             counts["scored"] += 1
         elif out["status"] == "needs_attention":
             db.add(
                 ProcessingQueue(
-                    org_id=org.id, resume_id=resume.id, status="needs_attention",
+                    org_id=org.id,
+                    resume_id=resume.id,
+                    status="needs_attention",
                     last_error=out.get("reason"),
                 )  # fmt: skip
             )

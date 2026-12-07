@@ -10,6 +10,7 @@
 
 import hashlib
 import json
+import threading
 import time
 from collections.abc import Callable
 from pathlib import Path
@@ -44,14 +45,16 @@ class ThrottledProvider:
         self._sleep = sleep
         self._clock = clock
         self._last: float | None = None
+        self._lock = threading.Lock()  # one slot at a time across request threads
         self.calls = 0  # real calls attempted against the inner provider
 
     def _wait_for_slot(self) -> None:
-        if self._last is not None:
-            gap = self.min_interval - (self._clock() - self._last)
-            if gap > 0:
-                self._sleep(gap)
-        self._last = self._clock()
+        with self._lock:
+            if self._last is not None:
+                gap = self.min_interval - (self._clock() - self._last)
+                if gap > 0:
+                    self._sleep(gap)
+            self._last = self._clock()
 
     def complete_json(self, *, system: str, user: str) -> str:
         for attempt in range(self.max_retries + 1):

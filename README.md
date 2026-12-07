@@ -68,6 +68,24 @@ Open http://localhost:5173/status.
 - Tests run on in-memory SQLite. `tests/test_postgres_rls.py` checks RLS on a real Postgres
   and runs only when `TEST_DATABASE_URL` is set.
 
+## Jobs and role profiles (Step 3)
+
+- A job has a title, category, description and an editable list of **criteria**: name, type
+  (skill, experience, education, licence, language, other), must-have flag, weight 1-10, and a
+  description of what counts as proof. Weights are shown as a share of the score.
+- **Draft from job description** makes one AI call and returns proposed criteria. Nothing is
+  saved until you edit and press Save. The same description gives the same draft without
+  another call, and calls are counted per day (`AI_DAILY_LIMIT`); when the limit is hit you
+  are told when it resets and can still use a template or add criteria by hand.
+- **Templates**: software developer, mechanical technician, staff nurse, delivery driver,
+  sales executive, accountant (`backend/app/templates.py`).
+- **Protected attributes**: a criterion that refers to age, gender, religion, caste, marital
+  or family status, nationality, appearance or disability shows a warning and needs an
+  explicit acknowledgement to save (recorded in the audit log). Scoring never uses these.
+- Saving the criteria list keeps the ids of edited criteria and removes omitted ones.
+- Try it with no API key: set `AI_PROVIDER=mock` in `backend/.env` (the mock turns the
+  bullet lines of a description into criteria).
+
 ## Does the screener work? (evaluation)
 
 One command screens 68 fictional resumes (15 each for software, mechanical, nursing and

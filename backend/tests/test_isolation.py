@@ -8,6 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
 from app.models import (
+    GLOBAL_TABLES,
     TENANT_MODELS,
     AuditLog,
     Base,
@@ -120,8 +121,8 @@ def test_get_or_404_never_crosses_organisations(db, world, model):
 # ---------- schema level ----------
 
 
-def test_every_table_except_organisations_is_a_registered_tenant_model():
-    tables = {t for t in Base.metadata.tables if t != "organisations"}
+def test_every_table_except_global_ones_is_a_registered_tenant_model():
+    tables = {t for t in Base.metadata.tables if t not in GLOBAL_TABLES}
     assert tables == {m.__tablename__ for m in TENANT_MODELS}
 
 
