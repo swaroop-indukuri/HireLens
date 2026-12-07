@@ -59,3 +59,29 @@ class QuoteVerifier:
             else:
                 return True
         return False
+
+
+def find_spans(text: str, quote: str) -> list[tuple[int, int]]:
+    """Character ranges in `text` where the quote's words appear (one range per ellipsis
+    segment), for highlighting. Same word-level matching as QuoteVerifier, but on the visible
+    text only; returns [] if the quote cannot be located."""
+    norm = unicodedata.normalize("NFKC", text)
+    if len(norm) != len(text):  # offsets would not line up with the original
+        norm = text
+    toks = [(m.group(0).casefold(), m.start(), m.end()) for m in _TOKEN.finditer(norm)]
+    words = [t[0] for t in toks]
+    spans: list[tuple[int, int]] = []
+    pos = 0
+    for seg in _ELLIPSIS.split(quote):
+        seg_tokens = _tokens(seg)
+        if not seg_tokens:
+            continue
+        n = len(seg_tokens)
+        hit = next(
+            (i for i in range(pos, len(words) - n + 1) if words[i : i + n] == seg_tokens), -1
+        )
+        if hit == -1:
+            return []
+        spans.append((toks[hit][1], toks[hit + n - 1][2]))
+        pos = hit + n
+    return spans

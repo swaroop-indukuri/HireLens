@@ -5,6 +5,8 @@ import { Link, useParams } from 'react-router-dom'
 import { ApiError, apiFetch } from '../api'
 import { useMe } from '../auth/AuthContext'
 import CriteriaEditor from '../components/CriteriaEditor'
+import JobDashboard from '../components/JobDashboard'
+import JobNav from '../components/JobNav'
 import Notice, { WakingUp } from '../components/Notice'
 import ResumeUpload from '../components/ResumeUpload'
 import { toDrafts, toPayload, type ApiCriterion, type CriterionDraft } from '../jobs/types'
@@ -35,6 +37,8 @@ export default function JobDetail() {
   // `dataUpdatedAt` in the key resets the editor to the saved criteria after each refetch.
   return (
     <div className="space-y-10">
+      <JobNav jobId={job.data.id} />
+      <JobDashboard jobId={job.data.id} />
       <JobView key={job.dataUpdatedAt} job={job.data} />
       <ResumeUpload jobId={job.data.id} hasCriteria={job.data.criteria.length > 0} />
     </div>

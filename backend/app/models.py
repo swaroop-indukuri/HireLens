@@ -120,6 +120,11 @@ class Candidate(Base):
             "stage in ('new','shortlisted','interview','offer','hired','rejected')",
             name="ck_candidates_stage",
         ),
+        CheckConstraint(
+            "override_band is null or override_band in "
+            "('Strong','Possible','Not yet matched','Review')",
+            name="ck_candidates_override_band",
+        ),
     )
     id: Mapped[uuid.UUID] = _id()
     org_id: Mapped[uuid.UUID] = _org_id()
@@ -129,6 +134,13 @@ class Candidate(Base):
     contact: Mapped[dict] = mapped_column(JSONType, nullable=False, default=dict)
     location: Mapped[str | None] = mapped_column(String(200))
     tags: Mapped[list] = mapped_column(JSONType, nullable=False, default=list)
+    # A person's decision about the band. The AI score stays visible next to it; the reason
+    # is required and every change is in the audit log.
+    override_band: Mapped[str | None] = mapped_column(String(20))
+    override_reason: Mapped[str | None] = mapped_column(Text)
+    override_by: Mapped[uuid.UUID | None] = mapped_column(Uuid)
+    override_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    interview_questions: Mapped[list | None] = mapped_column(JSONType)
     created_at: Mapped[datetime] = _created()
 
 

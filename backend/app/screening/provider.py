@@ -55,6 +55,8 @@ class MockProvider:
             return item
         if "<job_description>" in user:
             return self._draft_reply(user)
+        if "<interview_context>" in user:
+            return self._interview_reply(user)
         return self._keyword_reply(user)
 
     @staticmethod
@@ -84,6 +86,23 @@ class MockProvider:
                 "weight": 8 if must else 5, "description": ln,
             })  # fmt: skip
         return json.dumps({"criteria": out})
+
+    @staticmethod
+    def _interview_reply(user: str) -> str:
+        m = re.search(r"<interview_context>\n(.*?)\n</interview_context>", user, re.S)
+        rows = json.loads(m.group(1)) if m else []
+        weak = [r for r in rows if r.get("rating", 0) < 3 or r.get("status") == "unclear"]
+        qs = [
+            {
+                "topic": r["name"],
+                "question": f"Tell me about a time you used {r['name']} at work.",
+                "why": "The resume gave little or unclear evidence for this.",
+            }
+            for r in weak[:6]
+        ]
+        general = "What interests you about this role?"
+        qs.append({"topic": "General", "question": general, "why": ""})
+        return json.dumps({"questions": qs})
 
     @staticmethod
     def _keyword_reply(user: str) -> str:

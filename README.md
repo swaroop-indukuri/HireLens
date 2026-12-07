@@ -107,6 +107,33 @@ Open http://localhost:5173/status.
 - Each resume is one AI call; personal details are removed before the call; a candidate row
   keeps them for the recruiter only.
 
+## Recruiter screens (Step 6)
+
+On a job: **Overview** (criteria, upload, dashboard, blind-mode switch), **Candidates**,
+**Pipeline**, and a candidate page.
+
+- **Ranked table**: search, filter by band, stage, must-have status, flagged; sort; pages of 25.
+  Scores are recalculated by code from the stored AI ratings with the job's *current* weights on
+  every request, so editing a weight re-ranks everyone instantly with no AI call.
+- **Candidate page**: the score breakdown beside the resume text (personal details removed) with
+  the evidence quotes highlighted. A quote that cannot be found in the resume is shown struck
+  as "not found" and counts as 0. Notes, tags, stage history and a link to the original file
+  (signed, valid about 2 minutes, never a public bucket).
+- **Your decision**: set a different band than the AI's with a required reason (10+ characters).
+  The AI score stays visible, and the change is in the audit log. Only a person moves a
+  candidate to a stage (including Rejected); processing never does.
+- **Compare** 2-4 candidates side by side; **Pipeline** board (New, Shortlisted, Interview,
+  Offer, Hired, Rejected) moved with a selector, so it works on phones and keyboards.
+- **Interview questions** on demand: one AI call from the criteria and how well each was
+  evidenced. No name, contact or resume text is sent. Cached after the first call.
+- **Blind mode** (per job): names, contact details, file names and the original file stay hidden,
+  and name search/sort is disabled, until a candidate is shortlisted. Exports follow the same rule.
+- **Export** CSV or Excel (two sheets: candidates, and criterion-by-criterion detail with
+  quotes). Every text cell that starts with `=`, `+`, `-` or `@` is neutralised so a resume
+  cannot plant a spreadsheet formula.
+- Not built: filtering by location. Addresses are removed from resumes before anything is stored
+  or scored, so there is no reliable location to filter on.
+
 ## Does the screener work? (evaluation)
 
 One command screens 68 fictional resumes (15 each for software, mechanical, nursing and

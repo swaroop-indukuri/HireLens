@@ -48,4 +48,20 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   return res.status === 204 ? (undefined as T) : ((await res.json()) as T)
 }
 
+/** Download a file the API makes (CSV, Excel): fetched with the login token, then saved. */
+export async function downloadFile(path: string, fallbackName: string): Promise<void> {
+  const { data } = await supabase.auth.getSession()
+  const headers = new Headers()
+  if (data.session) headers.set('Authorization', `Bearer ${data.session.access_token}`)
+  const res = await fetch(`${API_URL}${path}`, { headers })
+  if (!res.ok) throw new ApiError(res.status, `Download failed (HTTP ${res.status})`)
+  const match = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') ?? '')
+  const url = URL.createObjectURL(await res.blob())
+  const a = document.createElement('a')
+  a.href = url
+  a.download = match?.[1] ?? fallbackName
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
 export { API_URL }

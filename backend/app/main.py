@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.db import get_db, get_engine
-from app.routers import auth, jobs, org, resumes
+from app.routers import auth, candidates, jobs, org, resumes
 
 settings = get_settings()
 
@@ -48,6 +48,7 @@ app.include_router(auth.router)
 app.include_router(org.router)
 app.include_router(jobs.router)
 app.include_router(resumes.router)
+app.include_router(candidates.router)
 
 
 @app.get("/health")

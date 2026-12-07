@@ -35,6 +35,11 @@ class Settings(BaseSettings):
     supabase_service_key: str = ""
     storage_bucket: str = "resumes"
 
+    # Signs short-lived resume download links. Set a long random value in production; if empty a
+    # random one is made at start-up (links then stop working after a restart, which is fine).
+    file_link_secret: str = ""
+    file_link_seconds: int = 120
+
     # Upload limits.
     max_file_mb: int = 5
     max_upload_files: int = 200  # files per upload request, counting files inside ZIPs
