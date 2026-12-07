@@ -1,0 +1,37 @@
+# Render Blueprint: one free web service (API) + one free static site (frontend).
+# Secrets and cross-service URLs are marked sync: false; you enter them once in the dashboard.
+services:
+  - type: web
+    name: hirelens-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        sync: false # Supabase session pooler string
+      - key: FRONTEND_ORIGIN
+        sync: false # https://<your-static-site>.onrender.com (no trailing slash)
+      - key: ENVIRONMENT
+        value: production
+
+  - type: web
+    name: hirelens-web
+    runtime: static
+    region: singapore
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    autoDeploy: true
+    envVars:
+      - key: VITE_API_URL
+        sync: false # https://<your-api>.onrender.com (no trailing slash)
+      - key: NODE_VERSION
+        value: "22"
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
